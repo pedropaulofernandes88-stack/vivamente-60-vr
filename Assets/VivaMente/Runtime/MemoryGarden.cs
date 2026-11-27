@@ -7,6 +7,7 @@ namespace VivaMente
 {
     public sealed class MemoryGarden : MonoBehaviour
     {
+        [Range(.8f, 1.8f)] public float seatedHeight = 1.25f;
         private readonly MemorySession session = new MemorySession();
         private readonly Renderer[] flowers = new Renderer[4];
         private readonly Color[] colors = { new Color(.85f,.3f,.25f), new Color(.95f,.7f,.1f), new Color(.35f,.4f,.85f), new Color(.65f,.3f,.75f) };
@@ -14,28 +15,14 @@ namespace VivaMente
         private int length = 2;
         private float pace = 1.5f;
         private int[] sequence;
+        private int[] lastCompletedSequence;
         private Coroutine presentation;
         private string message = "Sente-se confortavelmente.\nSelecione Começar para observar as flores.";
 
         private void Start()
         {
-            var rig = new GameObject("Origem sentada");
-            rig.transform.position = new Vector3(0, 1.25f, 0);
-            var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
-            cameraObject.tag = "MainCamera";
-            cameraObject.transform.SetParent(rig.transform, false);
-            var camera = cameraObject.GetComponent<Camera>();
-            camera.nearClipPlane = .05f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(.73f,.87f,.87f);
-            rig.AddComponent<GardenInput>().View = camera;
-            var subsystems = new System.Collections.Generic.List<XRInputSubsystem>();
-            SubsystemManager.GetSubsystems(subsystems);
-            foreach (var subsystem in subsystems) subsystem.TrySetTrackingOriginMode(TrackingOriginModeFlags.Device);
-            var light = new GameObject("Luz suave").AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.transform.rotation = Quaternion.Euler(45,-30,0);
-            RenderSettings.ambientLight = Color.white * .7f;
+            SeatedExperience.CreateRig(seatedHeight, new Color(.73f,.87f,.87f));
+            SeatedExperience.AddSoftLight(45f, -30f);
             Shape("Jardim", PrimitiveType.Cube, new Vector3(0,-.08f,2), new Vector3(12,.1f,12), new Color(.24f,.43f,.3f));
             Label("VivaMente 60+", new Vector3(0,2.25f,3), .12f);
             Label("JARDIM DA MEMÓRIA", new Vector3(0,2.02f,3), .065f);
@@ -53,6 +40,8 @@ namespace VivaMente
             Button("Começar", new Vector3(-.65f,.38f,2.5f), Begin);
             pauseLabel = Button("Pausar", new Vector3(0,.38f,2.5f), TogglePause);
             Button("Encerrar", new Vector3(.65f,.38f,2.5f), End);
+            Button("Repetir", new Vector3(-.42f,.70f,2.8f), RepeatLastSequence);
+            Button("Sala de vinil", new Vector3(.42f,.70f,2.8f), () => ExperienceNavigation.Load(ExperienceNavigation.VinylScene));
             paceLabel = Button("Ritmo: calmo", new Vector3(-.5f,.12f,2.8f), () => {
                 if (sequence != null) return;
                 pace = pace == 1.5f ? 2.5f : 1.5f;
@@ -69,6 +58,16 @@ namespace VivaMente
             if (sequence != null) return;
             sequence = new int[length];
             for (int i = 0; i < length; i++) sequence[i] = Random.Range(0,4);
+            StartPresentation();
+        }
+        private void RepeatLastSequence()
+        {
+            if (sequence != null || lastCompletedSequence == null) return;
+            sequence = (int[])lastCompletedSequence.Clone();
+            StartPresentation();
+        }
+        private void StartPresentation()
+        {
             session.StartRound(sequence);
             presentation = StartCoroutine(ShowSequence());
         }
@@ -102,8 +101,9 @@ namespace VivaMente
         {
             if (sequence == null || session.IsPaused || presentation != null) return;
             bool correct = session.Select(id);
-            if (session.CurrentIndex == sequence.Length)
+            if (session.State == MemorySessionState.Completed)
             {
+                lastCompletedSequence = (int[])sequence.Clone();
                 SetMessage("Sequência concluída! Tentativas extras: " + session.Mistakes + "\nDescanse ou escolha Começar para uma nova rodada.");
                 sequence = null;
             }

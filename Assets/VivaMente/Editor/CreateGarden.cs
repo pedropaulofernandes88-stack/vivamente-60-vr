@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -6,31 +8,31 @@ namespace VivaMente.Editor
 {
     public static class CreateGarden
     {
-        [MenuItem("VivaMente/Criar cena Sala de Vinil")]
-        public static void CreateVinyl()
+        [MenuItem("VivaMente/Criar cenas Jardim e Vinil")]
+        public static void CreateBoth()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var room = new GameObject("VivaMente — Sala de Vinil").AddComponent<VinylRoom>();
-            System.IO.Directory.CreateDirectory("Assets/VivaMente/Scenes");
-            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/VivaMente/Scenes/Vinil.unity");
-            EditorSceneManager.SaveScene(scene, path);
-            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            const string directory = "Assets/VivaMente/Scenes";
+            Directory.CreateDirectory(directory);
+            var paths = new[] { directory + "/Jardim.unity", directory + "/Vinil.unity" };
+            for (int i = 0; i < paths.Length; i++)
+            {
+                // Do not overwrite hand-edited scenes when this command is repeated.
+                if (File.Exists(paths[i])) continue;
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var root = new GameObject(i == 0 ? "Jardim da Memória" : "Sala de Vinil");
+                if (i == 0) root.AddComponent<MemoryGarden>(); else root.AddComponent<VinylRoom>();
+                EditorSceneManager.SaveScene(scene, paths[i]);
+            }
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            foreach (var path in paths)
+            {
+                var existing = scenes.Find(s => s.path == path);
+                if (existing == null) scenes.Add(new EditorBuildSettingsScene(path, true));
+                else existing.enabled = true;
+            }
             EditorBuildSettings.scenes = scenes.ToArray();
-            Selection.activeGameObject = room.gameObject;
-        }
-        [MenuItem("VivaMente/Criar cena Jardim da Memória")]
-        public static void Create()
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("VivaMente — Jardim da Memória").AddComponent<MemoryGarden>();
-            System.IO.Directory.CreateDirectory("Assets/VivaMente/Scenes");
-            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/VivaMente/Scenes/Jardim.unity");
-            EditorSceneManager.SaveScene(scene, path);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(path, true) };
-            Selection.activeGameObject = Object.FindFirstObjectByType<MemoryGarden>().gameObject;
+            EditorSceneManager.OpenScene(paths[1]);
         }
     }
 }

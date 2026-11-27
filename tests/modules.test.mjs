@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {summarize,questions,report} from '../modules/danger-detect/model.js';
+test('vistoria vazia é incompleta e nunca rotulada segura',()=>{assert.equal(summarize().unknown,6);assert.equal(summarize().status,'Avaliação incompleta');});
+test('ausência de achados não certifica segurança',()=>{const answers=Object.fromEntries(questions.map(q=>[q.id,'no']));assert.equal(summarize(answers).status,'Sem achados relatados neste checklist');assert.equal(report({Sala:answers}).safetyCertification,false);});
+test('valores desconhecidos continuam não avaliados e correções requerem revisão',()=>{assert.equal(summarize({rug:'safe'}).unknown,6);const answers=Object.fromEntries(questions.map(q=>[q.id,'review']));assert.equal(summarize(answers).status,'Correções a revisar');assert.equal(report({}).automatedDetection,false);});

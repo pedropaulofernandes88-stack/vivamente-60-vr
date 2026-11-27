@@ -25,3 +25,13 @@
 - Verificar altura, alcance, fadiga, desconforto e facilidade de interromper com usuários; registrar resultados antes de expandir.
 
 Até concluir estes itens, a entrega é uma base de implementação, não um aplicativo VR validado.
+
+## Verificação de 27/11/2026
+
+- `npm test`: 15 testes aprovados, incluindo estados do jardim, registros locais, contratos da vistoria e servidor HTTP.
+- `tests/core-checks.ps1` executado em PowerShell 7: 8 verificações C# aprovadas. Windows PowerShell 5 falhou por usar compilador antigo; o script agora exige versão 7.
+- Navegador: registrar tapete na Sala gerou um achado; Banheiro continuou sem respostas; voltar à Sala preservou o registro.
+- Descrição Falada: exemplo fictício carregado; tentativa de leitura informou ausência de voz local em português. Reprodução audível não validada.
+- Capturas reais dos dois módulos salvas em docs/screenshots. Capturas Jardim/Vinil são da etapa anterior de 27/10/2026.
+- Política de imagens ajustada para permitir prévia local por blob. Seleção de imagem ainda não testada pela interface.
+- Unity, APK, headset, hand tracking e reconhecimento automático continuam não validados/não implementados conforme README.

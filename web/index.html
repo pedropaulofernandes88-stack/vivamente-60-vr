@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#274a40"><title>VivaMente 60+ | Demonstração</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="refinements.css"></head>
+<body>
+<a class="skip" href="#conteudo">Ir para atividade</a>
+<header class="site-header"><div class="brand"><span class="leaf" aria-hidden="true">⌁</span><div><strong>VivaMente 60+</strong><span>Tecnologia para um envelhecimento ativo</span></div></div><span class="tag">DEMONSTRAÇÃO NAVEGÁVEL</span></header>
+<main id="conteudo" class="layout">
+  <aside class="rail" aria-label="Navegação das experiências">
+    <p class="eyebrow">Experiências</p>
+    <button class="nav-card active" data-view="garden"><span class="nav-icon">✿</span><span><b>Jardim da Memória</b><small>Observe e repita no seu ritmo</small></span></button>
+    <button class="nav-card" data-view="vinyl"><span class="nav-icon">◉</span><span><b>Sala de Vinil</b><small>Escute e converse</small></span></button>
+    <section class="privacy-card"><b>Privacidade</b><p>As métricas ficam nesta tela. Salve somente se você optar.</p><label class="switch"><input id="save-opt-in" type="checkbox"><span></span> Salvar neste navegador</label><button id="export-data" class="text-button">Exportar dados</button><button id="clear-data" class="text-button danger">Apagar dados salvos</button><p id="storage-status" role="status"></p></section>
+    <section class="privacy-card"><b>Módulos independentes</b><p><a href="/modules/danger-detect/">Danger Detect · vistoria manual</a></p><p><a href="/modules/scene-voice/">Descrição Falada · leitura local</a></p><small>Análise automática de imagens ainda não integrada.</small></section>
+  </aside>
+  <section class="stage">
+    <div class="demo-notice"><span aria-hidden="true">ⓘ</span> Esta é uma demonstração em tela. Não é uma emulação do aplicativo Unity nem substitui teste em headset VR.</div>
+    <section id="garden" class="experience active" aria-labelledby="garden-title">
+      <div class="experience-head"><div><p class="eyebrow">Experiência 01</p><h1 id="garden-title">Jardim da Memória</h1><p id="garden-instruction" class="instruction" aria-live="polite">Ajuste a atividade e escolha “Começar”.</p></div><div class="status-pill" id="garden-status">Pronto</div></div>
+      <div class="garden-scene" aria-label="Jardim com quatro flores selecionáveis">
+        <div class="sun"></div><div class="hills"></div><div class="planter"><button class="flower red" data-flower="0" aria-label="Flor 1, vermelha"><i>1</i></button><button class="flower yellow" data-flower="1" aria-label="Flor 2, amarela"><i>2</i></button><button class="flower blue" data-flower="2" aria-label="Flor 3, azul"><i>3</i></button><button class="flower purple" data-flower="3" aria-label="Flor 4, roxa"><i>4</i></button></div>
+      </div>
+      <div class="control-grid"><label>Quantidade de flores<select id="difficulty"><option value="2">2 flores</option><option value="3" selected>3 flores</option><option value="4">4 flores</option><option value="5">5 flores</option></select></label><label>Ritmo da apresentação<select id="pace"><option value="850">Calmo</option><option value="1400">Lento</option></select></label><div class="button-row"><button id="start-round" class="primary">Começar</button><button id="pause-round" disabled>Pausar</button><button id="repeat-round" disabled>Repetir sequência</button><button id="reset-round" class="quiet">Encerrar</button></div></div>
+      <p class="keyboard-help">No teclado: use <kbd>1</kbd> a <kbd>4</kbd> para escolher flores; <kbd>Espaço</kbd> pausa ou retoma.</p>
+    </section>
+    <section id="vinyl" class="experience" aria-labelledby="vinyl-title" hidden>
+      <div class="experience-head"><div><p class="eyebrow">Experiência 02</p><h1 id="vinyl-title">Minha sala de vinil</h1><p id="vinyl-prompt" class="instruction">Que música faz parte da sua história?</p></div><div class="status-pill" id="vinyl-status">Em pausa</div></div>
+      <div class="vinyl-scene"><div class="wall-art" aria-hidden="true">MÚSICA<br>MEMÓRIA</div><div id="record" class="record" aria-label="Disco de vinil"><span></span></div><div class="tonearm" aria-hidden="true"></div><div class="vinyl-surface"></div></div>
+      <div class="now-playing"><span class="dot"></span><span id="track-name">Melodia de demonstração</span><small id="track-note">Áudio sintético local</small></div>
+      <div class="vinyl-controls"><button id="previous-track">Anterior</button><button id="play-track" class="primary">Ouvir</button><button id="next-track">Próxima</button><button id="stop-track" class="quiet">Encerrar áudio</button><label class="volume">Volume <input id="volume" type="range" min="0" max="80" value="20"><output id="volume-output">20%</output></label><label class="upload">Adicionar áudio local<input id="audio-upload" type="file" accept="audio/*" multiple></label></div>
+      <details class="personalize"><summary>Personalizar a sala nesta tela</summary><div><label>Nome da sala<input id="room-name" maxlength="60" placeholder="Minha sala de vinil"></label><label>Pergunta para conversa<input id="room-prompt" maxlength="120" placeholder="Que música faz parte da sua história?"></label><label>Cor da sala<input id="room-color" type="color" value="#274a40"></label><button id="apply-profile">Aplicar</button><button id="reset-profile" class="quiet">Restaurar padrão</button></div></details>
+    </section>
+    <section class="metrics" aria-labelledby="metrics-title"><div><p class="eyebrow">Acompanhamento local</p><h2 id="metrics-title">Sessões desta tela</h2></div><div id="metrics-empty" class="empty-state">Sem sessões registradas. A atividade será mostrada aqui ao ser concluída.</div><div id="metrics-data" class="metric-list" hidden></div><p class="metric-note">Tentativas, acertos, erros, conclusão e tempo ativo. O tempo em pausa não é contado. Estes dados descrevem uso da atividade; não medem benefício clínico.</p></section>
+  </section>
+</main>
+<footer>VivaMente 60+ · protótipo de experiência · sem coleta ou envio automático de dados</footer>
+<script type="module" src="app.js"></script>
+</body></html>

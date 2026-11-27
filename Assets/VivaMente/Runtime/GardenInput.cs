@@ -25,6 +25,7 @@ namespace VivaMente
         }
         private void Update()
         {
+            if (View == null || View.transform.parent == null) return;
             var head = InputDevices.GetDeviceAtXRNode(XRNode.Head);
             if (head.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 hp))
                 View.transform.localPosition = hp;
@@ -33,11 +34,12 @@ namespace VivaMente
             for (int i = 0; i < 2; i++)
             {
                 var hand = InputDevices.GetDeviceAtXRNode(hands[i]);
+                Quaternion rotation = Quaternion.identity;
                 bool valid = hand.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 p)
+                    && hand.TryGetFeatureValue(CommonUsages.deviceRotation, out rotation)
                     && hand.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) && tracked;
                 rays[i].enabled = valid;
                 if (!valid) { held[i] = false; continue; }
-                hand.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rotation);
                 var origin = View.transform.parent.TransformPoint(p);
                 var direction = View.transform.parent.TransformDirection(rotation * Vector3.forward);
                 var ray = new Ray(origin, direction);
@@ -53,6 +55,16 @@ namespace VivaMente
                 var ray = View.ScreenPointToRay(Mouse.current.position.ReadValue());
                 if (Physics.Raycast(ray, out RaycastHit hit, 8f))
                     hit.collider.GetComponent<GardenAction>()?.Activate?.Invoke();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            for (int i = 0; i < rays.Length; i++)
+            {
+                if (rays[i] == null) continue;
+                if (rays[i].material != null) Destroy(rays[i].material);
+                Destroy(rays[i].gameObject);
             }
         }
     }
