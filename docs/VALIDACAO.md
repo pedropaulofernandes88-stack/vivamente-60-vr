@@ -35,3 +35,12 @@ Até concluir estes itens, a entrega é uma base de implementação, não um apl
 - Capturas reais dos dois módulos salvas em docs/screenshots. Capturas Jardim/Vinil são da etapa anterior de 27/10/2026.
 - Política de imagens ajustada para permitir prévia local por blob. Seleção de imagem ainda não testada pela interface.
 - Unity, APK, headset, hand tracking e reconhecimento automático continuam não validados/não implementados conforme README.
+
+## Revisão de 29/11/2026
+
+- Repositório local comparado ao origin/main, sem divergência antes das alterações.
+- `npm test`: 16 testes aprovados, incluindo o novo empacotamento estático e exclusão de arquivos não públicos.
+- `npm run build:demo`: gerou 17 arquivos públicos.
+- Navegador: entrada por `#vinyl`, troca para Jardim e botão Voltar confirmaram atividade, endereço e foco no título.
+- README reestruturado com demo pública, captura atual, tabela de capacidades e roteiro de avaliação; criado docs/DEMO.md.
+- Não foi realizado novo build Unity, teste em Quest ou avaliação clínica.

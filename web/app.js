@@ -111,13 +111,30 @@ function renderMetrics(){
   $('#save-opt-in').checked=store.enabled;$('#storage-status').textContent=store.error||'Até 200 registros locais. Nenhum dado é enviado.';
 }
 function showView(view){
+  if(!['garden','vinyl'].includes(view))return;
   if(view===activeView)return;
   if(activeView==='garden')resetRound('navigation');else stopVinyl('navigation');
   activeView=view;
   $$('.experience').forEach(s=>{s.hidden=s.id!==view;s.classList.toggle('active',s.id===view);});
   $$('.nav-card').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',String(b.dataset.view===view));});
 }
-$$('.nav-card').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function navigateView(view){
+  showView(view);
+  const heading=$(`#${view} h1`);
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start',behavior:'instant'});
+}
+$$('.nav-card').forEach(b=>b.addEventListener('click',()=>{
+  const view=b.dataset.view;
+  history.pushState(null,'',`#${view}`);
+  navigateView(view);
+}));
+window.addEventListener('hashchange',()=>{
+  const view=location.hash.slice(1);
+  if(['garden','vinyl'].includes(view))navigateView(view);
+});
+showView(location.hash.slice(1));
 $('#start-round').addEventListener('click',startRound);$('#pause-round').addEventListener('click',pauseRound);$('#repeat-round').addEventListener('click',repeatRound);$('#reset-round').addEventListener('click',()=>resetRound());
 $$('.flower').forEach(f=>f.addEventListener('click',()=>chooseFlower(Number(f.dataset.flower))));
 $('#play-track').addEventListener('click',playPauseTrack);$('#stop-track').addEventListener('click',()=>stopVinyl());
